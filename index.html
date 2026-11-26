@@ -451,7 +451,6 @@ nav button{font-size:10.5px}
       <button class="cta" id="pedir"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div><div><b id="pedirlbl">Pedir vacaciones</b><span id="flowtxt"></span></div></button>
       <div id="misaldo"></div>
       <div id="aprobar"></div>
-      <div id="descuentos"></div>
       <div id="saldos"></div>
       <div id="misbloque"><h2 id="mistit">Mis pedidos</h2>
       <div class="list" id="mios"></div></div>
@@ -462,6 +461,12 @@ nav button{font-size:10.5px}
         <label class="check"><input type="checkbox" id="anon">Enviar en forma anónima</label>
         <button class="btn pri big" id="sugsend">Enviar sugerencia</button>
       </div>
+    </section>
+
+    <section class="screen" id="s-panel">
+      <div id="descuentos"></div>
+      <div id="ptodos"></div>
+      <div id="psaldos"></div>
       <div id="uso"></div>
     </section>
   </main>
@@ -472,6 +477,7 @@ nav button{font-size:10.5px}
     <button data-s="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
     <button data-s="equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Equipo</button>
     <button data-s="gestiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l2 2 4-4M9 17h6"/></svg>Gestiones<span class="dot" id="dot-gestiones" hidden></span></button>
+    <button data-s="panel" id="navpanel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Panel<span class="dot" id="dot-panel" hidden></span></button>
   </nav>
 
   <div class="scrim" id="scrim"></div>
@@ -503,6 +509,21 @@ nav button{font-size:10.5px}
     <button class="btn pri big" id="vsend">Enviar pedido</button>
   </div>
 
+  <div class="sheet" id="sheet-ped">
+    <div class="grab"></div>
+    <h3 id="pedtit">Editar pedido</h3>
+    <div class="mute" style="font-size:14px;margin-bottom:12px" id="pedinfo"></div>
+    <label class="field" id="ppersw"><span>Persona</span><select id="ppers"></select></label>
+    <label class="field"><span>Tipo</span><select id="ptipo"><option value="Vacaciones">Vacaciones</option><option value="Licencia">Licencia</option></select></label>
+    <div class="two">
+      <label class="field"><span>Desde</span><input type="date" id="pdesde"></label>
+      <label class="field"><span>Hasta</span><input type="date" id="phasta"></label>
+    </div>
+    <label class="field"><span>Comentario / motivo</span><input id="pcom" maxlength="200"></label>
+    <div class="mute" style="font-size:13px;margin:-4px 0 12px">Queda aprobado. A la persona le llega un mail con el cambio.</div>
+    <button class="btn pri big" id="psend">Guardar</button>
+  </div>
+
   <div class="sheet" id="sheet-rech">
     <div class="grab"></div>
     <h3>Rechazar pedido</h3>
@@ -513,7 +534,7 @@ nav button{font-size:10.5px}
 
   <div class="sheet" id="sheet-com">
     <div class="grab"></div>
-    <h3>Nuevo comunicado</h3>
+    <h3 id="comtit">Nuevo comunicado</h3>
     <label class="field" style="margin-top:12px"><span>Título</span><input id="ctit" maxlength="120" placeholder="Ej: Cambio de horario el viernes"></label>
     <label class="field"><span>Texto</span><textarea id="ctxt"></textarea></label>
     <div class="two">
@@ -526,7 +547,7 @@ nav button{font-size:10.5px}
     <div class="pick" id="cpara"></div>
     <div class="pick" id="cpers" style="margin-top:-4px"></div>
     <label class="check"><input type="checkbox" id="clect">Pedir confirmación de lectura</label>
-    <label class="check"><input type="checkbox" id="cmail" checked>Avisar por mail a los destinatarios</label>
+    <label class="check" id="cmailw"><input type="checkbox" id="cmail" checked>Avisar por mail a los destinatarios</label>
     <label class="check"><input type="checkbox" id="cfijo">Fijar arriba</label>
     <button class="btn pri big" id="csend">Publicar</button>
   </div>
@@ -718,6 +739,7 @@ function renderInicio(){
       <b>${esc(c.titulo)}</b><p>${esc(c.texto).replace(/\n/g,"<br>")}</p>
       ${c.fecha?`<button class="cal" data-cal="${c.fecha}">${I.cal} En el calendario: ${c.hasta&&c.hasta>c.fecha?rango(c.fecha,c.hasta):fmtCorto(c.fecha)}</button>`:""}
       ${S.P.publicar && c.para?`<div class="para">Para: ${c.para.split(",").map(x=>`<span>${esc(x.trim())}</span>`).join("")}</div>`:""}
+      ${S.P.publicar?`<div class="acts"><button class="btn sec" data-cdel="${esc(c.id)}">Eliminar</button><button class="btn sec" data-cedit="${esc(c.id)}">Editar</button></div>`:""}
       ${c.lectura?`<div class="readrow">
         ${c.meLlega?`<button class="readbtn ${c.leido?"done":""}" data-leer="${esc(c.id)}">${c.leido?"✓ Leído":"Marcar como leído"}</button>`:"<span></span>"}
         ${S.P.publicar && c.destinatarios!=null?`<span class="readcount">Leído por ${c.leidos} de ${c.destinatarios}</span>`:""}</div>`:""}
@@ -828,7 +850,7 @@ function renderAsk(q){
 }
 
 /* ========================== GESTIONES ========================== */
-const ESTADO = {"Espera aprobación":["pend","Espera aprobación"],"Espera validación":["pend","Espera validación"],"Aprobado":["ok","Aprobado"],"Rechazado":["no","Rechazado"]};
+const ESTADO = {"Espera aprobación":["pend","Espera aprobación"],"Espera validación":["pend","Espera validación"],"Aprobado":["ok","Aprobado"],"Rechazado":["no","Rechazado"],"Anulado":["no","Anulado"],"Cancelado":["no","Cancelado"]};
 function pasos(r){
   if(r.dir) return "";
   const k1 = r.estado==="Espera aprobación"?"cur":(r.estado==="Rechazado"&&r.rechazoPaso===1?"bad":"done");
@@ -845,6 +867,7 @@ function reqCard(r, acc){
     ${pasos(r)}
     ${r.aviso?`<div style="font-size:13px;margin-top:6px;color:#B5452A;font-weight:600">${esc(r.aviso)}</div>`:""}
     ${r.estado==="Rechazado"&&r.motivo?`<div class="mute" style="font-size:13px;margin-top:6px">Motivo: ${esc(r.motivo)}</div>`:""}
+    ${!acc&&(r.estado==="Espera aprobación"||r.estado==="Espera validación")?`<div class="acts"><button class="btn sec" data-canc="${esc(r.id)}">Cancelar pedido</button></div>`:""}
     ${acc?`<div class="acts"><button class="btn sec" data-rech="${esc(r.id)}">Rechazar</button><button class="btn pri" data-apr="${esc(r.id)}">${r.estado==="Espera aprobación"?"Aprobar":"Validar"}</button></div>`:""}
   </div>`;
 }
@@ -858,9 +881,22 @@ function descargarSaldos(){
   a.download=`Saldos_vacaciones_${S.hoy}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 function habilesEntre(a,b){
-  const fer=new Set((S.feriados||[]).map(f=>f.fecha)); let n=0; const x=d(a), fin=d(b);
+  const fer=new Set((S.feriados||[]).map(f=>f.fecha).concat(S.diasLibres||[])); let n=0; const x=d(a), fin=d(b);
   while(x<=fin){ const w=x.getDay(); if(w&&w!==6&&!fer.has(iso(x))) n++; x.setDate(x.getDate()+1); }
   return n;
+}
+let busPed="";
+function renderPanel(){
+  renderGestiones();
+  if(!S.P.gestionPedidos){ $("#ptodos").innerHTML=""; return; }
+  const q=norm(busPed), L=(S.todosPedidos||[]).filter(r=>!q||norm(r.nombre+" "+r.area).includes(q)).slice(0,40);
+  $("#ptodos").innerHTML = `<h2>Todos los pedidos</h2>
+    <div style="display:flex;gap:8px;margin-bottom:8px"><input id="pbus" placeholder="Buscar persona o área" value="${esc(busPed)}" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn pri" id="pcargar">+ Cargar</button></div>
+    <div class="list">${L.length?L.map(r=>{ const [cls,txt]=ESTADO[r.estado]||["pend",r.estado]; const vivo=["Aprobado","Espera aprobación","Espera validación"].includes(r.estado);
+      return `<div class="req"><div class="h"><div><b>${esc(r.nombre)}</b><span class="s">${esc(r.area||"")} · ${rango(r.desde,r.hasta)} · ${r.lic?"<b>Licencia</b> · ":""}${r.dias} ${r.dias===1?"día":"días"}${r.com?" · "+esc(r.com):""}</span></div><span class="status ${cls}">${txt}</span></div>
+      ${vivo?`<div class="acts"><button class="btn sec" data-panul="${esc(r.id)}">Anular</button><button class="btn pri" data-pedit="${esc(r.id)}">Editar</button></div>`:""}</div>`; }).join(""):`<div class="empty">No hay pedidos${q?" con ese nombre":""}</div>`}</div>
+    <div class="mute" style="font-size:12px;margin:6px 2px">Pedidos de los últimos 4 meses en adelante.</div>`;
+  const inp=$("#pbus"); if(inp){ inp.oninput=()=>{ busPed=inp.value; const pos=inp.selectionStart; renderPanel(); const n=$("#pbus"); n.focus(); n.setSelectionRange(pos,pos); }; }
 }
 function renderGestiones(){
   const vac = S.P.vacaciones !== false;
@@ -877,10 +913,12 @@ function renderGestiones(){
     <div class="list">${D.length?D.map(p=>`<div class="req"><div class="h"><div><b>${esc(p.nombre)}</b><span class="s">${esc(p.area||"")}${(p.meses||[]).length?" · descontar en "+p.meses.map(m=>`${MESES[Number(m.mes.slice(5,7))-1].toLowerCase()} ${m.mes.slice(0,4)}${p.meses.length>1?` (${m.dias})`:""}`).join(" y "):""}</span></div>
       <span class="status no">${p.dias} días</span></div>
       <div class="acts"><button class="btn pri" data-desc="${esc(p.mail)}">Descontado en sueldo</button></div></div>`).join(""):`<div class="empty">No hay descuentos pendientes</div>`}</div>` : "";
-  $("#saldos").innerHTML = (S.saldos && S.saldos.length) ? `<h2>Saldo de días${S.P.saldos==="AREA"?" · tu área":""}</h2><div class="card"><div class="saldo">
+  const htmlSaldos = (S.saldos && S.saldos.length) ? `<h2>Saldo de días${S.P.saldos==="AREA"?" · tu área":""}</h2><div class="card"><div class="saldo">
       <span class="hd">Persona</span><span class="hd n">Por año</span><span class="hd n">Tomados</span><span class="hd n">Quedan</span>
       ${[...new Set(S.saldos.map(p=>p.area||"Sin área"))].map(a=>`<span class="sgrp">${esc(a)}</span>`+S.saldos.filter(p=>(p.area||"Sin área")===a).map(p=>`<span>${esc(p.nombre)}${p.quedan<0&&(S.P.validar||S.P.admin)?`<br><button class="btn sec" style="margin-top:4px;padding:4px 10px;font-size:12px" data-desc="${esc(p.mail)}">Descontado en sueldo</button>`:""}</span><span class="n">${p.corresponden}</span><span class="n">${p.tomados}</span><span class="n disp ${p.quedan<=5?"low":""}">${p.quedan}</span>`).join("")).join("")}
     </div></div>${S.P.saldos==="TODOS"?`<button class="btn sec" id="xlsx" style="margin-top:10px;width:100%">Descargar Excel</button>`:""}` : "";
+  $("#saldos").innerHTML = S.P.saldos==="AREA" ? htmlSaldos : "";
+  $("#psaldos").innerHTML = S.P.saldos==="TODOS" ? htmlSaldos : "";
   $("#mios").innerHTML = S.pedidos.length?S.pedidos.map(r=>reqCard(r,false)).join(""):`<div class="empty">${vac?"Todavía no pediste vacaciones":"Todavía no cargaste vacaciones"}</div>`;
   const U=S.uso;
   $("#uso").innerHTML = U ? `${S.sugerencias&&S.sugerencias.length?`<h2>Sugerencias recibidas</h2><div class="card">${S.sugerencias.map(x=>`<div class="sug"><span>${esc(x.fecha)} · ${esc(x.de)}</span>${esc(x.texto)}</div>`).join("")}</div>`:""}<h2>Uso de la app</h2>
@@ -893,6 +931,7 @@ function renderGestiones(){
     </div></div>`:(U.nunca.length?`<div class="mute" style="font-size:13px;margin:8px 2px 0">Nunca entraron: ${U.nunca.map(esc).join(", ")}</div>`:"")}` : "";
 }
 function badges(){
+  const np=$("#navpanel"); if(np) np.hidden=!(S&&S.P.panel);
   if(!S) return;
   $("#dot-gestiones").hidden = !S.porAprobar.length;
   $("#dot-inicio").hidden = !S.comunicados.some(c=>c.meLlega && c.lectura && !c.leido);
@@ -915,9 +954,9 @@ async function instalar(){
 }
 
 /* ========================== navegación ========================== */
-const TITULOS={inicio:"",obras:"Obras",calendario:"Calendario",equipo:"Equipo",gestiones:"Gestiones"};
-const RENDER={inicio:renderInicio,obras:renderObras,calendario:renderCal,equipo:renderEquipo,gestiones:renderGestiones};
-const NOMBRE_LOG={inicio:"Inicio",obras:"Obras",calendario:"Calendario",equipo:"Equipo",gestiones:"Gestiones"};
+const TITULOS={inicio:"",obras:"Obras",calendario:"Calendario",equipo:"Equipo",gestiones:"Gestiones",panel:"Panel"};
+const RENDER={inicio:renderInicio,obras:renderObras,calendario:renderCal,equipo:renderEquipo,gestiones:renderGestiones,panel:renderPanel};
+const NOMBRE_LOG={inicio:"Inicio",obras:"Obras",calendario:"Calendario",equipo:"Equipo",gestiones:"Gestiones",panel:"Panel"};
 function show(id,title){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $("#title").textContent = title ?? TITULOS[id];
@@ -930,7 +969,7 @@ function refresh(){
   else RENDER[tab]();
   badges();
 }
-const sheets={me:$("#sheet-me"),vac:$("#sheet-vac"),com:$("#sheet-com"),obra:$("#sheet-obra"),rech:$("#sheet-rech")};
+const sheets={me:$("#sheet-me"),vac:$("#sheet-vac"),com:$("#sheet-com"),obra:$("#sheet-obra"),rech:$("#sheet-rech"),ped:$("#sheet-ped")};
 function openSheet(k){ Object.values(sheets).forEach(s=>s.classList.remove("on")); if(k) sheets[k].classList.add("on"); $("#scrim").classList.toggle("on",!!k); }
 
 /* --- comunicado: destinatarios --- */
@@ -968,6 +1007,31 @@ document.addEventListener("click", async e=>{
     return accion("descontado",{mail:p.mail},"Listo. El saldo quedó en 0.");
   }
   if(b.id==="xlsx") return descargarSaldos();
+  if(b.dataset.canc){ if(enPrevia()) return; if(!confirm("¿Cancelar este pedido?")) return; return accion("cancelarPedido",{id:b.dataset.canc},"Pedido cancelado"); }
+  if(b.dataset.panul){ if(enPrevia()) return; const r=(S.todosPedidos||[]).find(x=>x.id===b.dataset.panul); const m=prompt(`Anular el pedido de ${r?r.nombre:""} (${r?rango(r.desde,r.hasta):""}).\nMotivo (opcional):`); if(m===null) return; return accion("anularPedido",{id:b.dataset.panul,motivo:m.trim()},"Pedido anulado. Se avisó por mail."); }
+  if(b.dataset.pedit||b.id==="pcargar"){
+    if(enPrevia()) return;
+    pedEdit = b.dataset.pedit || null; const r = pedEdit ? (S.todosPedidos||[]).find(x=>x.id===pedEdit) : null;
+    $("#pedtit").textContent = r ? "Editar pedido" : "Cargar pedido para otra persona";
+    $("#pedinfo").textContent = r ? `${r.nombre} · ${r.estado}` : "";
+    $("#ppersw").hidden = !!r;
+    $("#ppers").innerHTML = `<option value="">Elegí a la persona</option>`+(S.personas||[]).slice().sort((a,c)=>a.nombre.localeCompare(c.nombre)).map(p=>`<option value="${esc(p.mail)}">${esc(p.nombre)}${p.area?" · "+esc(p.area):""}</option>`).join("");
+    $("#ptipo").value = r&&r.lic ? "Licencia" : "Vacaciones"; $("#pdesde").value = r?r.desde:""; $("#phasta").value = r?r.hasta:""; $("#pcom").value = r?r.com||"":"";
+    return openSheet("ped");
+  }
+  if(b.dataset.cdel){ if(enPrevia()) return; if(!confirm("¿Eliminar este comunicado? Deja de verse en la app y en el calendario.")) return; return accion("eliminarComunicado",{id:b.dataset.cdel},"Comunicado eliminado"); }
+  if(b.dataset.cedit){
+    if(enPrevia()) return;
+    const c=S.comunicados.find(x=>x.id===b.dataset.cedit); if(!c) return;
+    comEdit=c.id; paraSel=new Set(); persSel=new Set(); persAbierto=false;
+    String(c.para||"Todos").split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>{ if(/^todos$/i.test(x)) paraSel.add("todos"); else if(x.includes("@")){ persSel.add(x.toLowerCase()); persAbierto=true; } else paraSel.add(x); });
+    if(!paraSel.size&&!persSel.size) paraSel.add("todos");
+    $("#ctit").value=c.titulo; $("#ctxt").value=c.texto; $("#ctipo").value=[...$("#ctipo").options].some(o=>o.value===c.tipo)?c.tipo:(/feriado|no laborable/.test(norm(c.tipo))?"Día no laborable":"Aviso");
+    $("#cfecha").value=c.fecha||""; $("#chasta").value=c.hasta||""; $("#cvence").value=c.vence||"";
+    $("#clect").checked=!!c.lectura; $("#cfijo").checked=!!c.fijo; $("#cmail").checked=false; $("#cmailw").hidden=true;
+    $("#comtit").textContent="Editar comunicado"; $("#csend").textContent="Guardar cambios";
+    renderPara(); return openSheet("com");
+  }
   if(b.id==="selall"){ const cs=[...document.querySelectorAll(".selped")], todos=cs.every(c=>c.checked); cs.forEach(c=>c.checked=!todos); b.textContent=todos?"Seleccionar todos":"Quitar selección"; return; }
   if(b.id==="aprsel"){
     if(enPrevia()) return;
@@ -980,7 +1044,7 @@ document.addEventListener("click", async e=>{
   if(b.id==="salirprevia"){ verComo=null; if(datosPropios) setDatos(datosPropios); go("inicio"); recargar(true); cargarImagenes(); return; }
   if((b.dataset.rech||b.id==="newcom"||b.id==="editobra") && enPrevia()) return;
   if(b.dataset.rech){ rechId=b.dataset.rech; const r=S.porAprobar.find(x=>x.id===rechId); $("#rechinfo").textContent=r?`${r.nombre} · ${rango(r.desde,r.hasta)}`:""; $("#rmotivo").value=""; return openSheet("rech"); }
-  if(b.id==="newcom"){ paraSel=new Set(["todos"]); persSel=new Set(); persAbierto=false; ["#ctit","#ctxt","#cfecha","#cvence","#chasta"].forEach(s=>$(s).value=""); $("#clect").checked=false; $("#cmail").checked=true; $("#cfijo").checked=false; renderPara(); return openSheet("com"); }
+  if(b.id==="newcom"){ comEdit=null; $("#cmailw").hidden=false; $("#comtit").textContent="Nuevo comunicado"; $("#csend").textContent="Publicar"; paraSel=new Set(["todos"]); persSel=new Set(); persAbierto=false; ["#ctit","#ctxt","#cfecha","#cvence","#chasta"].forEach(s=>$(s).value=""); $("#clect").checked=false; $("#cmail").checked=true; $("#cfijo").checked=false; renderPara(); return openSheet("com"); }
   if(b.dataset.para){
     const a=b.dataset.para;
     if(a==="__pers"){ persAbierto=!persAbierto; paraSel.delete("todos"); }
@@ -999,13 +1063,25 @@ document.addEventListener("click", async e=>{
   }
 });
 
+let pedEdit=null, comEdit=null;
+$("#psend").onclick = async ()=>{
+  const a=$("#pdesde").value, h=$("#phasta").value, tipo=$("#ptipo").value, com=$("#pcom").value.trim();
+  if(!a||!h||h<a) return toast("Revisá las fechas");
+  if(!pedEdit && !$("#ppers").value) return toast("Elegí a la persona");
+  openSheet(null);
+  if(pedEdit) await accion("editarPedido",{id:pedEdit,desde:a,hasta:h,tipo,com},"Pedido actualizado. Se avisó por mail.").catch(()=>{});
+  else await accion("cargarPedido",{mail:$("#ppers").value,desde:a,hasta:h,tipo,com},"Pedido cargado. Se avisó por mail.").catch(()=>{});
+};
 $("#rsend").onclick = async ()=>{ openSheet(null); await accion("rechazar",{id:rechId,motivo:$("#rmotivo").value.trim()},"Pedido rechazado. Se avisó por mail.").catch(()=>{}); };
 $("#csend").onclick = async ()=>{
   const t=$("#ctit").value.trim(), x=$("#ctxt").value.trim();
   if(!t||!x) return toast("Completá título y texto");
   if(!paraSel.has("todos") && !paraActual().length) return toast("Elegí a quién va");
+  if(/feriado|no laborable/.test(norm($("#ctipo").value)) && !$("#cfecha").value) return toast("Un día no laborable necesita la fecha en el calendario");
   openSheet(null);
-  await accion("publicar",{titulo:t,texto:x,tipo:$("#ctipo").value,fecha:$("#cfecha").value||"",hasta:$("#chasta").value||"",vence:$("#cvence").value||"",para:paraActual(),lectura:$("#clect").checked,mail:$("#cmail").checked,fijo:$("#cfijo").checked},"Comunicado publicado").catch(()=>{});
+  const datos={titulo:t,texto:x,tipo:$("#ctipo").value,fecha:$("#cfecha").value||"",hasta:$("#chasta").value||"",vence:$("#cvence").value||"",para:paraActual(),lectura:$("#clect").checked,mail:$("#cmail").checked,fijo:$("#cfijo").checked};
+  if(comEdit){ datos.id=comEdit; await accion("editarComunicado",datos,"Comunicado actualizado").catch(()=>{}); comEdit=null; }
+  else await accion("publicar",datos,"Comunicado publicado").catch(()=>{});
   go("inicio");
 };
 function achicarImagen(file){
