@@ -613,7 +613,7 @@ async function api(accion, datos, extra){
   if(!body.idToken) body.sesion = sesion;
   if(verComo && (accion === "init" || accion === "imagenes")) body.verComo = verComo;
   let r, j;
-  const ctrl = new AbortController(), corte = setTimeout(()=>ctrl.abort(), 25000);
+  const ctrl = new AbortController(), corte = setTimeout(()=>ctrl.abort(), 45000);
   try { r = await fetch(CFG.API_URL, {method:"POST", body: JSON.stringify(body), signal: ctrl.signal}); }
   catch(e){ throw new Error(e.name === "AbortError" ? "El servidor tardó demasiado. Probá de nuevo en un rato." : "Sin conexión. Revisá internet y probá de nuevo."); }
   finally { clearTimeout(corte); }
