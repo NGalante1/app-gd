@@ -479,6 +479,7 @@ nav button{font-size:10.5px}
     <section class="screen" id="s-panel">
       <div id="descuentos"></div>
       <div id="ptodos"></div>
+      <div id="pbreves"></div>
       <div id="psaldos"></div>
       <div id="uso"></div>
     </section>
@@ -526,6 +527,7 @@ nav button{font-size:10.5px}
     <div class="grab"></div>
     <h3>Registrar ausencia autorizada</h3>
     <div class="brv-note">Para algo que ya hablaste con tu responsable o con Dirección. No se aprueba en la app: queda registrado y le llega un mail a quien te lo autorizó.</div>
+    <label class="field" id="bperf" hidden><span>Persona</span><select id="bper"></select></label>
     <label class="field"><span>Motivo</span><select id="bmot"></select></label>
     <label class="field"><span>Detalle (opcional)</span><input id="bdet" maxlength="200" placeholder="Ej: control con traumatólogo"></label>
     <div class="two">
@@ -538,7 +540,7 @@ nav button{font-size:10.5px}
     </div>
     <label class="field"><span>¿Se repite?</span><select id="bveces"><option value="1">No, es una sola vez</option><option value="2">2 semanas seguidas, mismo día</option><option value="3">3 semanas seguidas, mismo día</option><option value="4">4 semanas seguidas, mismo día</option><option value="5">5 semanas seguidas, mismo día</option><option value="6">6 semanas seguidas, mismo día</option><option value="7">7 semanas seguidas, mismo día</option><option value="8">8 semanas seguidas, mismo día</option><option value="9">9 semanas seguidas, mismo día</option><option value="10">10 semanas seguidas, mismo día</option><option value="11">11 semanas seguidas, mismo día</option><option value="12">12 semanas seguidas, mismo día</option></select></label>
     <div class="brv-note" id="bfechas"></div>
-    <label class="field"><span>¿Quién te lo autorizó?</span><select id="baut"></select></label>
+    <label class="field"><span id="bautlbl">¿Quién te lo autorizó?</span><select id="baut"></select></label>
     <button class="btn pri big" id="bsend">Registrar</button>
   </div>
 
@@ -947,7 +949,8 @@ function habilesEntre(a,b){
 let busPed="";
 function renderPanel(){
   renderGestiones();
-  if(!S.P.gestionPedidos){ $("#ptodos").innerHTML=""; return; }
+  if(!S.P.gestionPedidos){ $("#ptodos").innerHTML=""; $("#pbreves").innerHTML=""; return; }
+  renderPanelBreves();
   const q=norm(busPed), L=(S.todosPedidos||[]).filter(r=>!q||norm(r.nombre+" "+r.area).includes(q)).slice(0,40);
   $("#ptodos").innerHTML = `<h2>Todos los pedidos</h2>
     <div style="display:flex;gap:8px;margin-bottom:8px"><input id="pbus" placeholder="Buscar persona o área" value="${esc(busPed)}" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn pri" id="pcargar">+ Cargar</button></div>
@@ -956,6 +959,18 @@ function renderPanel(){
       ${vivo?`<div class="acts"><button class="btn sec" data-panul="${esc(r.id)}">Anular</button><button class="btn pri" data-pedit="${esc(r.id)}">Editar</button></div>`:""}</div>`; }).join(""):`<div class="empty">No hay pedidos${q?" con ese nombre":""}</div>`}</div>
     <div class="mute" style="font-size:12px;margin:6px 2px">Pedidos de los últimos 4 meses en adelante.</div>`;
   const inp=$("#pbus"); if(inp){ inp.oninput=()=>{ busPed=inp.value; const pos=inp.selectionStart; renderPanel(); const n=$("#pbus"); n.focus(); n.setSelectionRange(pos,pos); }; }
+}
+function renderPanelBreves(){
+  const desde=iso(new Date(d(S.hoy).getTime()-30*864e5));
+  const todas=(S.breves||[]).concat((S.misBreves||[]).map(b=>Object.assign({nombre:S.yo.nombre,area:S.yo.area},b))).filter(b=>b.fecha>=desde);
+  const grupos={}; todas.forEach(b=>{ const g=b.grupo||b.id; (grupos[g]=grupos[g]||[]).push(b); });
+  const G=Object.keys(grupos).map(g=>({g,L:grupos[g].sort((a,b)=>a.fecha.localeCompare(b.fecha))})).sort((a,b)=>b.L[0].fecha.localeCompare(a.L[0].fecha)).slice(0,30);
+  $("#pbreves").innerHTML=`<h2>Ausencias autorizadas</h2>
+    <button class="btn pri" id="pbrevenew" style="width:100%;margin-bottom:8px">+ Registrar ausencia autorizada</button>
+    <div class="list">${G.length?G.map(({g,L})=>{ const b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
+      return `<div class="req"><div class="h"><div><b>${esc(b.nombre)}</b><span class="s">${esc(b.area||"")} · ${L.map(x=>fmtCorto(x.fecha)).join(", ")} · ${horarioTxt(b)} · ${esc(b.motivo)}${b.detalle?" · "+esc(b.detalle):""} · autorizó ${esc(b.autorizo)}</span></div></div>
+      ${fut?`<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}">Cancelar${L.length>1?" las que faltan":""}</button></div>`:""}</div>`; }).join(""):`<div class="empty">No hay ausencias autorizadas registradas</div>`}</div>
+    <div class="mute" style="font-size:12px;margin:6px 2px">Últimos 30 días en adelante. El detalle completo está en el Excel.</div>`;
 }
 function renderGestiones(){
   const vac = S.P.vacaciones !== false;
@@ -981,7 +996,7 @@ function renderGestiones(){
   const htmlRes = S.P.resumen ? `<h2>Resumen por empleado</h2><div class="card" style="padding:14px"><div class="mute" style="font-size:14px;margin-bottom:10px">Excel con vacaciones, licencias y ausencias autorizadas de cada persona: una hoja de resumen y el detalle con fechas.</div>
     <div style="display:flex;gap:8px"><select id="resanio" class="areasel" style="flex:none">${[anioAct+1,anioAct,anioAct-1].map(a=>`<option ${a===anioAct?"selected":""}>${a}</option>`).join("")}</select><button class="btn pri" id="resxlsx" style="flex:1">Descargar resumen (Excel)</button></div></div>` : "";
   $("#psaldos").innerHTML = (S.P.saldos==="TODOS" ? htmlSaldos : "") + htmlRes;
-  $("#breve").hidden = !(vac && (S.autorizadores||[]).length);
+  $("#breve").hidden = !((vac && (S.autorizadores||[]).length) || S.P.gestionPedidos);
   const MB=(S.misBreves||[]), grupos=[...new Set(MB.map(b=>b.grupo||b.id))];
   $("#misbreves").innerHTML = !MB.length ? "" : `<h2>Mis ausencias autorizadas</h2><div class="list">${grupos.map(g=>{ const L=MB.filter(b=>(b.grupo||b.id)===g).sort((a,b)=>a.fecha.localeCompare(b.fecha)), b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
       return `<div class="req"><div class="h"><div><b>${L.map(x=>fmtCorto(x.fecha)).join(", ")}</b><span class="s">${esc(b.motivo)} · ${horarioTxt(b)}${b.detalle?" · "+esc(b.detalle):""} · autorizó ${esc(b.autorizo)}</span></div><span class="status ok">Registrada</span></div>
@@ -1075,6 +1090,7 @@ document.addEventListener("click", async e=>{
   }
   if(b.id==="xlsx") return descargarSaldos();
   if(b.id==="resxlsx") return descargarResumen();
+  if(b.id==="pbrevenew") return abrirBreve();
   if(b.dataset.bcanc){ if(enPrevia()) return; if(!confirm("¿Cancelar esta ausencia autorizada? Se quitan las fechas que todavía no pasaron.")) return; return accion("cancelarBreve",{grupo:b.dataset.bcanc},"Ausencia cancelada"); }
   if(b.dataset.canc){ if(enPrevia()) return; if(!confirm("¿Cancelar este pedido?")) return; return accion("cancelarPedido",{id:b.dataset.canc},"Pedido cancelado"); }
   if(b.dataset.panul){ if(enPrevia()) return; const r=(S.todosPedidos||[]).find(x=>x.id===b.dataset.panul); const m=prompt(`Anular el pedido de ${r?r.nombre:""} (${r?rango(r.desde,r.hasta):""}).\nMotivo (opcional):`); if(m===null) return; return accion("anularPedido",{id:b.dataset.panul,motivo:m.trim()},"Pedido anulado. Se avisó por mail."); }
@@ -1209,24 +1225,37 @@ function brevePreview(){
   const fer=new Set((S.feriados||[]).map(x=>x.fecha)), w=d(f).getDay();
   el.innerHTML = (w===0||w===6?"⚠️ Es fin de semana. ":"") + (n>1?`${n} fechas: ${L.map(fmtCorto).join(", ")}`:DIAS[w]+" "+fmtCorto(f)) + (L.some(x=>fer.has(x))?" · ⚠️ alguna cae en feriado":"");
 }
-$("#breve").onclick=()=>{
+function breveAut(){
+  const m=$("#bper").value, otro=S.P.gestionPedidos && m && m!==S.yo.mail;
+  const per=otro?(S.personas||[]).find(x=>x.mail===m):null;
+  const L=otro?((S.autPorArea||{})[per?per.area:""]||[]).filter(a=>a.mail!==m):(S.autorizadores||[]);
+  $("#baut").innerHTML=`<option value="">Elegí…</option>`+L.map(a=>`<option value="${esc(a.mail)}">${esc(a.nombre)}</option>`).join("");
+  $("#bautlbl").textContent=otro?"¿Quién lo autorizó?":"¿Quién te lo autorizó?";
+}
+function abrirBreve(){
   if(enPrevia()) return;
+  const vac=S.P.vacaciones!==false, gp=!!S.P.gestionPedidos;
+  $("#bperf").hidden=!gp;
+  if(gp) $("#bper").innerHTML=(vac?`<option value="${esc(S.yo.mail)}">Yo (${esc(S.yo.nombre)})</option>`:`<option value="">Elegí…</option>`)+(S.personas||[]).filter(x=>x.mail!==S.yo.mail).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<option value="${esc(x.mail)}">${esc(x.nombre)}${x.area?" · "+esc(x.area):""}</option>`).join("");
   $("#bmot").innerHTML=`<option value="">Elegí…</option>`+(S.motivosBreve||[]).map(m=>`<option>${esc(m)}</option>`).join("");
-  $("#baut").innerHTML=`<option value="">Elegí…</option>`+(S.autorizadores||[]).map(a=>`<option value="${esc(a.mail)}">${esc(a.nombre)}</option>`).join("");
+  breveAut();
   ["#bdet","#bfecha","#bdesde","#bhasta"].forEach(s=>$(s).value=""); $("#bhor").value="Todo el día"; $("#bveces").value="1";
   brevePreview(); openSheet("breve");
-};
+}
+$("#breve").onclick=abrirBreve;
+$("#bper").addEventListener("change",breveAut);
 ["#bfecha","#bhor","#bveces"].forEach(s=>$(s).addEventListener("change",brevePreview)); $("#bfecha").addEventListener("input",brevePreview);
 $("#bsend").onclick=async ()=>{
-  const dat={motivo:$("#bmot").value,detalle:$("#bdet").value.trim(),fecha:$("#bfecha").value,horario:$("#bhor").value,desde:$("#bdesde").value,hasta:$("#bhasta").value,veces:Number($("#bveces").value)||1,autorizo:$("#baut").value};
+  const gp=!!S.P.gestionPedidos, pm=gp?$("#bper").value:"";
+  if(gp && !pm) return toast("Elegí la persona");
+  const dat={mail:pm&&pm!==S.yo.mail?pm:"",motivo:$("#bmot").value,detalle:$("#bdet").value.trim(),fecha:$("#bfecha").value,horario:$("#bhor").value,desde:$("#bdesde").value,hasta:$("#bhasta").value,veces:Number($("#bveces").value)||1,autorizo:$("#baut").value};
   if(!dat.motivo) return toast("Elegí el motivo");
   if(dat.motivo==="Otro" && !dat.detalle) return toast("Contá brevemente el motivo en el detalle");
   if(!dat.fecha) return toast("Elegí la fecha");
   if(dat.horario==="Horario" && (!dat.desde||!dat.hasta||dat.hasta<=dat.desde)) return toast("Revisá el horario");
-  if(!dat.autorizo) return toast("Elegí quién te lo autorizó");
+  if(!dat.autorizo) return toast("Elegí quién lo autorizó");
   openSheet(null);
   await accion("registrarBreve",dat,dat.veces>1?`Registradas ${dat.veces} fechas. Se avisó a quien autorizó.`:"Registrada. Se avisó a quien autorizó.").catch(()=>{});
-  go("gestiones");
 };
 $("#sugsend").onclick=async ()=>{
   if(enPrevia()) return;
