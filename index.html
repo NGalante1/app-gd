@@ -994,7 +994,7 @@ function renderPanelBreves(){
     <button class="btn pri" id="pbrevenew" style="width:100%;margin-bottom:8px">+ Registrar ausencia autorizada</button>
     <div class="list">${G.length?G.map(({g,L})=>{ const b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
       return `<div class="req"><div class="h"><div><b>${esc(b.nombre)}</b><span class="s">${esc(b.area||"")} · ${L.map(x=>fmtCorto(x.fecha)).join(", ")} · ${horarioTxt(b)} · ${esc(b.motivo)}${b.detalle?" · "+esc(b.detalle):""} · autorizó ${esc(b.autorizo)}</span></div></div>
-      ${fut?`<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}">Cancelar${L.length>1?" las que faltan":""}</button></div>`:""}</div>`; }).join(""):`<div class="empty">No hay ausencias autorizadas registradas</div>`}</div>
+      ${fut?`<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}" data-bn="${L.length}">${L.length>1?`Cancelar las ${L.length} fechas`:"Cancelar"}</button></div>`:""}</div>`; }).join(""):`<div class="empty">No hay ausencias autorizadas registradas</div>`}</div>
     <div class="mute" style="font-size:12px;margin:6px 2px">Últimos 30 días en adelante. El detalle completo está en el Excel.</div>`;
 }
 function renderGestiones(){
@@ -1026,7 +1026,7 @@ function renderGestiones(){
   const MB=(S.misBreves||[]), grupos=[...new Set(MB.map(b=>b.grupo||b.id))];
   $("#misbreves").innerHTML = !MB.length ? "" : `<h2>Mis ausencias autorizadas</h2><div class="list">${grupos.map(g=>{ const L=MB.filter(b=>(b.grupo||b.id)===g).sort((a,b)=>a.fecha.localeCompare(b.fecha)), b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
       return `<div class="req"><div class="h"><div><b>${L.map(x=>fmtCorto(x.fecha)).join(", ")}</b><span class="s">${esc(b.motivo)} · ${horarioTxt(b)}${b.detalle?" · "+esc(b.detalle):""} · autorizó ${esc(b.autorizo)}</span></div><span class="status ok">Registrada</span></div>
-      ${fut?`<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}">Cancelar${L.length>1?" las que faltan":""}</button></div>`:""}</div>`; }).join("")}</div>`;
+      ${fut?(()=>{ const nf=L.filter(x=>x.fecha>=S.hoy).length; return `<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}" data-bn="${nf}">${nf<L.length?`Cancelar las ${nf} que faltan`:L.length>1?`Cancelar las ${L.length} fechas`:"Cancelar"}</button></div>`; })():""}</div>`; }).join("")}</div>`;
   $("#mios").innerHTML = S.pedidos.length?S.pedidos.map(r=>reqCard(r,false)).join(""):`<div class="empty">${vac?"Todavía no pediste vacaciones":"Todavía no cargaste vacaciones"}</div>`;
   const U=S.uso;
   $("#uso").innerHTML = U ? `${S.sugerencias&&S.sugerencias.length?`<h2>Sugerencias recibidas</h2><div class="card">${S.sugerencias.map(x=>`<div class="sug"><span>${esc(x.fecha)} · ${esc(x.de)}</span>${esc(x.texto)}</div>`).join("")}</div>`:""}<h2>Uso de la app</h2>
@@ -1118,7 +1118,7 @@ document.addEventListener("click", async e=>{
   if(b.id==="resxlsx") return descargarResumen();
   if(b.id==="pbrevenew") return abrirBreve();
   if(b.dataset.ptab){ ptab=b.dataset.ptab; try{ localStorage.setItem("gd_ptab",ptab); }catch(e){} tabsPanel(); window.scrollTo(0,0); return; }
-  if(b.dataset.bcanc){ if(enPrevia()) return; if(!confirm("¿Cancelar esta ausencia autorizada? Se quitan las fechas que todavía no pasaron.")) return; return accion("cancelarBreve",{grupo:b.dataset.bcanc},"Ausencia cancelada"); }
+  if(b.dataset.bcanc){ if(enPrevia()) return; const n=Number(b.dataset.bn)||1; if(!confirm(n>1?`¿Cancelar estas ${n} fechas? Dejan de figurar en la app y en el Excel.`:"¿Cancelar esta ausencia? Deja de figurar en la app y en el Excel.")) return; return accion("cancelarBreve",{grupo:b.dataset.bcanc},n>1?"Fechas canceladas":"Ausencia cancelada"); }
   if(b.dataset.canc){ if(enPrevia()) return; if(!confirm("¿Cancelar este pedido?")) return; return accion("cancelarPedido",{id:b.dataset.canc},"Pedido cancelado"); }
   if(b.dataset.panul){ if(enPrevia()) return; const r=(S.todosPedidos||[]).find(x=>x.id===b.dataset.panul); const m=prompt(`Anular el pedido de ${r?r.nombre:""} (${r?rango(r.desde,r.hasta):""}).\nMotivo (opcional):`); if(m===null) return; return accion("anularPedido",{id:b.dataset.panul,motivo:m.trim()},"Pedido anulado. Se avisó por mail."); }
   if(b.dataset.pedit||b.id==="pcargar"){
