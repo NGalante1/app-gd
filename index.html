@@ -271,6 +271,14 @@ nav button.on{color:var(--ladrillo)}
 .cum-card{padding:12px 14px;border-left:4px solid #D9A21B}
 .cum-card .who b{font-weight:600}
 .hoytag{background:#D9A21B;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:6px}
+.ptabs{margin-top:4px;margin-bottom:4px}
+.chip.on{background:var(--hormigon);border-color:var(--hormigon);color:#fff}
+.chip .badge{margin-left:4px}
+.pcount{display:inline-block;margin-left:4px;background:#F1ECF7;color:#5B3F86;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.chip.on .pcount{background:rgba(255,255,255,.25);color:#fff}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 6px}
+.bchip{display:inline-flex;align-items:center;gap:6px;background:#F1ECF7;color:#5B3F86;border:0;border-radius:14px;padding:5px 10px;font:inherit;font-size:13px;font-weight:600}
+.bchip i{font-style:normal;opacity:.7;font-size:15px;line-height:1}
 .brv-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}
 .areasel{font:inherit;font-size:13px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--hormigon)}
 .out-card{padding:12px 14px}
@@ -477,10 +485,12 @@ nav button{font-size:10.5px}
     </section>
 
     <section class="screen" id="s-panel">
+      <div class="chips ptabs" id="ptabs"></div>
       <div id="descuentos"></div>
       <div id="ptodos"></div>
       <div id="pbreves"></div>
       <div id="psaldos"></div>
+      <div id="pres"></div>
       <div id="uso"></div>
     </section>
   </main>
@@ -538,8 +548,8 @@ nav button{font-size:10.5px}
       <label class="field"><span>Desde</span><input type="time" id="bdesde" step="900"></label>
       <label class="field"><span>Hasta</span><input type="time" id="bhasta" step="900"></label>
     </div>
-    <label class="field"><span>¿Se repite?</span><select id="bveces"><option value="1">No, es una sola vez</option><option value="2">2 semanas seguidas, mismo día</option><option value="3">3 semanas seguidas, mismo día</option><option value="4">4 semanas seguidas, mismo día</option><option value="5">5 semanas seguidas, mismo día</option><option value="6">6 semanas seguidas, mismo día</option><option value="7">7 semanas seguidas, mismo día</option><option value="8">8 semanas seguidas, mismo día</option><option value="9">9 semanas seguidas, mismo día</option><option value="10">10 semanas seguidas, mismo día</option><option value="11">11 semanas seguidas, mismo día</option><option value="12">12 semanas seguidas, mismo día</option></select></label>
-    <div class="brv-note" id="bfechas"></div>
+    <div class="bchips" id="bchips"></div>
+    <div class="brv-note" id="bfechas">Si son varios días, elegí una fecha y después otra: se van sumando.</div>
     <label class="field"><span id="bautlbl">¿Quién te lo autorizó?</span><select id="baut"></select></label>
     <button class="btn pri big" id="bsend">Registrar</button>
   </div>
@@ -947,7 +957,22 @@ function habilesEntre(a,b){
   return n;
 }
 let busPed="";
+// Panel ordenado en solapas: solo aparecen las que la persona tiene
+const PTABS=[["pedidos","Pedidos",["#ptodos"]],["ausencias","Ausencias",["#pbreves"]],["saldos","Saldos",["#descuentos","#psaldos"]],["excel","Excel",["#pres"]],["uso","Uso",["#uso"]]];
+let ptab=null; try{ ptab=localStorage.getItem("gd_ptab"); }catch(e){}
+function tabsPanel(){
+  const hay=PTABS.filter(([,,secs])=>secs.some(q=>$(q).innerHTML.trim()));
+  if(!hay.some(t=>t[0]===ptab)) ptab=hay.length?hay[0][0]:null;
+  const nD=(S.descuentos||[]).length, nB=(S.breves||[]).concat(S.misBreves||[]).filter(b=>b.fecha>=S.hoy).length;
+  $("#ptabs").hidden = hay.length<2;
+  $("#ptabs").innerHTML = hay.map(([k,t])=>`<button class="chip ${k===ptab?"on":""}" data-ptab="${k}">${t}${k==="saldos"&&nD?` <span class="badge">${nD}</span>`:""}${k==="ausencias"&&nB?` <span class="pcount">${nB}</span>`:""}</button>`).join("");
+  PTABS.forEach(([k,,secs])=>secs.forEach(q=>{ $(q).hidden = k!==ptab; }));
+}
 function renderPanel(){
+  renderPanelBody();
+  tabsPanel();
+}
+function renderPanelBody(){
   renderGestiones();
   if(!S.P.gestionPedidos){ $("#ptodos").innerHTML=""; $("#pbreves").innerHTML=""; return; }
   renderPanelBreves();
@@ -995,7 +1020,8 @@ function renderGestiones(){
   const anioAct=Number(S.hoy.slice(0,4));
   const htmlRes = S.P.resumen ? `<h2>Resumen por empleado</h2><div class="card" style="padding:14px"><div class="mute" style="font-size:14px;margin-bottom:10px">Excel con vacaciones, licencias y ausencias autorizadas de cada persona: una hoja de resumen y el detalle con fechas.</div>
     <div style="display:flex;gap:8px"><select id="resanio" class="areasel" style="flex:none">${[anioAct+1,anioAct,anioAct-1].map(a=>`<option ${a===anioAct?"selected":""}>${a}</option>`).join("")}</select><button class="btn pri" id="resxlsx" style="flex:1">Descargar resumen (Excel)</button></div></div>` : "";
-  $("#psaldos").innerHTML = (S.P.saldos==="TODOS" ? htmlSaldos : "") + htmlRes;
+  $("#psaldos").innerHTML = S.P.saldos==="TODOS" ? htmlSaldos : "";
+  $("#pres").innerHTML = htmlRes;
   $("#breve").hidden = !((vac && (S.autorizadores||[]).length) || S.P.gestionPedidos);
   const MB=(S.misBreves||[]), grupos=[...new Set(MB.map(b=>b.grupo||b.id))];
   $("#misbreves").innerHTML = !MB.length ? "" : `<h2>Mis ausencias autorizadas</h2><div class="list">${grupos.map(g=>{ const L=MB.filter(b=>(b.grupo||b.id)===g).sort((a,b)=>a.fecha.localeCompare(b.fecha)), b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
@@ -1091,6 +1117,7 @@ document.addEventListener("click", async e=>{
   if(b.id==="xlsx") return descargarSaldos();
   if(b.id==="resxlsx") return descargarResumen();
   if(b.id==="pbrevenew") return abrirBreve();
+  if(b.dataset.ptab){ ptab=b.dataset.ptab; try{ localStorage.setItem("gd_ptab",ptab); }catch(e){} tabsPanel(); window.scrollTo(0,0); return; }
   if(b.dataset.bcanc){ if(enPrevia()) return; if(!confirm("¿Cancelar esta ausencia autorizada? Se quitan las fechas que todavía no pasaron.")) return; return accion("cancelarBreve",{grupo:b.dataset.bcanc},"Ausencia cancelada"); }
   if(b.dataset.canc){ if(enPrevia()) return; if(!confirm("¿Cancelar este pedido?")) return; return accion("cancelarPedido",{id:b.dataset.canc},"Pedido cancelado"); }
   if(b.dataset.panul){ if(enPrevia()) return; const r=(S.todosPedidos||[]).find(x=>x.id===b.dataset.panul); const m=prompt(`Anular el pedido de ${r?r.nombre:""} (${r?rango(r.desde,r.hasta):""}).\nMotivo (opcional):`); if(m===null) return; return accion("anularPedido",{id:b.dataset.panul,motivo:m.trim()},"Pedido anulado. Se avisó por mail."); }
@@ -1217,13 +1244,17 @@ $("#vsend").onclick=async ()=>{
   await accion("pedirVacaciones",{desde:a,hasta:b,com,tipo},S.P.vacaciones!==false?"Pedido enviado. Te avisamos por mail en cada paso.":(tipo==="Licencia"?"Licencia cargada en el calendario":"Vacaciones cargadas en el calendario")).catch(()=>{});
   go("gestiones");
 };
+let brFechas=[];
 function brevePreview(){
   $("#bhoras").hidden = $("#bhor").value!=="Horario";
-  const f=$("#bfecha").value, n=Number($("#bveces").value)||1, el=$("#bfechas");
-  if(!f){ el.textContent=""; return; }
-  const L=[]; for(let k=0;k<n;k++){ const x=d(f); x.setDate(x.getDate()+7*k); L.push(iso(x)); }
-  const fer=new Set((S.feriados||[]).map(x=>x.fecha)), w=d(f).getDay();
-  el.innerHTML = (w===0||w===6?"⚠️ Es fin de semana. ":"") + (n>1?`${n} fechas: ${L.map(fmtCorto).join(", ")}`:DIAS[w]+" "+fmtCorto(f)) + (L.some(x=>fer.has(x))?" · ⚠️ alguna cae en feriado":"");
+  const fer=new Set((S.feriados||[]).map(x=>x.fecha));
+  $("#bchips").innerHTML = brFechas.map(f=>{ const w=d(f).getDay(); return `<button type="button" class="bchip" data-bfq="${f}">${DIAS[w]} ${fmtCorto(f)}${fer.has(f)?" ⚠️feriado":""}${w===0||w===6?" ⚠️finde":""} <i>×</i></button>`; }).join("");
+  $("#bfechas").textContent = brFechas.length>1 ? `${brFechas.length} fechas. Para sumar otra, elegila arriba.` : "Si son varios días, elegí una fecha y después otra: se van sumando.";
+}
+function breveSumarFecha(){
+  const f=$("#bfecha").value; if(!f) return;
+  if(!brFechas.includes(f)){ if(brFechas.length>=20) return toast("Máximo 20 fechas por carga"); brFechas.push(f); brFechas.sort(); }
+  $("#bfecha").value=""; brevePreview();
 }
 function breveAut(){
   const m=$("#bper").value, otro=S.P.gestionPedidos && m && m!==S.yo.mail;
@@ -1239,23 +1270,24 @@ function abrirBreve(){
   if(gp) $("#bper").innerHTML=(vac?`<option value="${esc(S.yo.mail)}">Yo (${esc(S.yo.nombre)})</option>`:`<option value="">Elegí…</option>`)+(S.personas||[]).filter(x=>x.mail!==S.yo.mail).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<option value="${esc(x.mail)}">${esc(x.nombre)}${x.area?" · "+esc(x.area):""}</option>`).join("");
   $("#bmot").innerHTML=`<option value="">Elegí…</option>`+(S.motivosBreve||[]).map(m=>`<option>${esc(m)}</option>`).join("");
   breveAut();
-  ["#bdet","#bfecha","#bdesde","#bhasta"].forEach(s=>$(s).value=""); $("#bhor").value="Todo el día"; $("#bveces").value="1";
+  ["#bdet","#bfecha","#bdesde","#bhasta"].forEach(s=>$(s).value=""); $("#bhor").value="Todo el día"; brFechas=[];
   brevePreview(); openSheet("breve");
 }
 $("#breve").onclick=abrirBreve;
 $("#bper").addEventListener("change",breveAut);
-["#bfecha","#bhor","#bveces"].forEach(s=>$(s).addEventListener("change",brevePreview)); $("#bfecha").addEventListener("input",brevePreview);
+$("#bhor").addEventListener("change",brevePreview); $("#bfecha").addEventListener("change",breveSumarFecha);
+$("#bchips").addEventListener("click",e=>{ const c=e.target.closest("[data-bfq]"); if(!c) return; brFechas=brFechas.filter(f=>f!==c.dataset.bfq); brevePreview(); });
 $("#bsend").onclick=async ()=>{
   const gp=!!S.P.gestionPedidos, pm=gp?$("#bper").value:"";
   if(gp && !pm) return toast("Elegí la persona");
-  const dat={mail:pm&&pm!==S.yo.mail?pm:"",motivo:$("#bmot").value,detalle:$("#bdet").value.trim(),fecha:$("#bfecha").value,horario:$("#bhor").value,desde:$("#bdesde").value,hasta:$("#bhasta").value,veces:Number($("#bveces").value)||1,autorizo:$("#baut").value};
+  const dat={mail:pm&&pm!==S.yo.mail?pm:"",motivo:$("#bmot").value,detalle:$("#bdet").value.trim(),fechas:(breveSumarFecha(),brFechas.slice()),horario:$("#bhor").value,desde:$("#bdesde").value,hasta:$("#bhasta").value,autorizo:$("#baut").value};
   if(!dat.motivo) return toast("Elegí el motivo");
   if(dat.motivo==="Otro" && !dat.detalle) return toast("Contá brevemente el motivo en el detalle");
-  if(!dat.fecha) return toast("Elegí la fecha");
+  if(!dat.fechas.length) return toast("Elegí la fecha");
   if(dat.horario==="Horario" && (!dat.desde||!dat.hasta||dat.hasta<=dat.desde)) return toast("Revisá el horario");
   if(!dat.autorizo) return toast("Elegí quién lo autorizó");
   openSheet(null);
-  await accion("registrarBreve",dat,dat.veces>1?`Registradas ${dat.veces} fechas. Se avisó a quien autorizó.`:"Registrada. Se avisó a quien autorizó.").catch(()=>{});
+  await accion("registrarBreve",dat,dat.fechas.length>1?`Registradas ${dat.fechas.length} fechas. Se avisó a quien autorizó.`:"Registrada. Se avisó a quien autorizó.").catch(()=>{});
 };
 $("#sugsend").onclick=async ()=>{
   if(enPrevia()) return;
