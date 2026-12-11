@@ -549,7 +549,8 @@ nav button{font-size:10.5px}
       <label class="field"><span>Hasta</span><input type="time" id="bhasta" step="900"></label>
     </div>
     <div class="bchips" id="bchips"></div>
-    <div class="brv-note" id="bfechas">Si son varios días, elegí una fecha y después otra: se van sumando.</div>
+    <button type="button" class="btn sec" id="bfadd" style="width:100%;margin:0 0 6px">+ Agregar esta fecha y elegir otra</button>
+    <div class="brv-note" id="bfechas"></div>
     <label class="field"><span id="bautlbl">¿Quién te lo autorizó?</span><select id="baut"></select></label>
     <button class="btn pri big" id="bsend">Registrar</button>
   </div>
@@ -1249,7 +1250,7 @@ function brevePreview(){
   $("#bhoras").hidden = $("#bhor").value!=="Horario";
   const fer=new Set((S.feriados||[]).map(x=>x.fecha));
   $("#bchips").innerHTML = brFechas.map(f=>{ const w=d(f).getDay(); return `<button type="button" class="bchip" data-bfq="${f}">${DIAS[w]} ${fmtCorto(f)}${fer.has(f)?" ⚠️feriado":""}${w===0||w===6?" ⚠️finde":""} <i>×</i></button>`; }).join("");
-  $("#bfechas").textContent = brFechas.length>1 ? `${brFechas.length} fechas. Para sumar otra, elegila arriba.` : "Si son varios días, elegí una fecha y después otra: se van sumando.";
+  $("#bfechas").textContent = brFechas.length ? `${brFechas.length} fecha${brFechas.length>1?"s":""} agregada${brFechas.length>1?"s":""}. Si queda una fecha elegida arriba, también se registra.` : "Si es un solo día, elegí la fecha y tocá Registrar. Si son varios, usá «Agregar» para sumarlos.";
 }
 function breveSumarFecha(){
   const f=$("#bfecha").value; if(!f) return;
@@ -1275,7 +1276,7 @@ function abrirBreve(){
 }
 $("#breve").onclick=abrirBreve;
 $("#bper").addEventListener("change",breveAut);
-$("#bhor").addEventListener("change",brevePreview); $("#bfecha").addEventListener("change",breveSumarFecha);
+$("#bhor").addEventListener("change",brevePreview); $("#bfadd").onclick=()=>{ if(!$("#bfecha").value) return toast("Primero elegí la fecha"); breveSumarFecha(); $("#bfecha").focus(); };
 $("#bchips").addEventListener("click",e=>{ const c=e.target.closest("[data-bfq]"); if(!c) return; brFechas=brFechas.filter(f=>f!==c.dataset.bfq); brevePreview(); });
 $("#bsend").onclick=async ()=>{
   const gp=!!S.P.gestionPedidos, pm=gp?$("#bper").value:"";
