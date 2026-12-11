@@ -260,8 +260,18 @@ nav button.on{color:var(--ladrillo)}
 .layer{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--muted)}
 .layer i{width:9px;height:9px;border-radius:50%;background:#ccc}
 .layer.on{color:var(--hormigon);border-color:#cfcac5}
-.layer.on.c i{background:var(--ladrillo)} .layer.on.f i{background:var(--cemento)} .layer.on.v i{background:#2F7DA8}
+.layer.on.c i{background:var(--ladrillo)} .layer.on.a i{background:#7A5BA8} .layer.on.k i{background:#D9A21B} .layer.on.f i{background:var(--cemento)} .layer.on.v i{background:#2F7DA8}
 .grid .d .dots i.vac{background:#2F7DA8}
+.grid .d .dots i.brv{background:#7A5BA8}
+.grid .d .dots i.cum{background:#D9A21B}
+.grid .d.sel .dots i.brv,.grid .d.sel .dots i.cum{background:#fff}
+.cta.sec{background:#fff;color:var(--hormigon);border:1px solid var(--line);margin-top:10px}
+.cta.sec .ico{background:#F1ECF7;color:#7A5BA8}
+.cta.sec span{color:var(--muted);opacity:1}
+.cum-card{padding:12px 14px;border-left:4px solid #D9A21B}
+.cum-card .who b{font-weight:600}
+.hoytag{background:#D9A21B;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:6px}
+.brv-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}
 .areasel{font:inherit;font-size:13px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--hormigon)}
 .out-card{padding:12px 14px}
 .out-card .ttl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -411,6 +421,7 @@ nav button{font-size:10.5px}
       <p class="sub" id="today"></p>
       <div id="installhint"></div>
       <div id="pubbtn"></div>
+      <div id="cumples"></div>
       <div id="ausentes"></div>
       <h2>Comunicados</h2>
       <div id="coms"></div>
@@ -449,9 +460,11 @@ nav button{font-size:10.5px}
 
     <section class="screen" id="s-gestiones">
       <button class="cta" id="pedir"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div><div><b id="pedirlbl">Pedir vacaciones</b><span id="flowtxt"></span></div></button>
+      <button class="cta sec" id="breve" hidden><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Registrar ausencia autorizada</b><span>Médico, trámite, acto escolar… ya autorizado</span></div></button>
       <div id="misaldo"></div>
       <div id="aprobar"></div>
       <div id="saldos"></div>
+      <div id="misbreves"></div>
       <div id="misbloque"><h2 id="mistit">Mis pedidos</h2>
       <div class="list" id="mios"></div></div>
       <h2>Buzón de sugerencias</h2>
@@ -507,6 +520,26 @@ nav button{font-size:10.5px}
     <label class="field"><span id="vcomlbl">Comentario (opcional)</span><input id="vcom" maxlength="200" placeholder="Ej: viaje familiar"></label>
     <div class="flow" id="vflow"></div>
     <button class="btn pri big" id="vsend">Enviar pedido</button>
+  </div>
+
+  <div class="sheet" id="sheet-breve">
+    <div class="grab"></div>
+    <h3>Registrar ausencia autorizada</h3>
+    <div class="brv-note">Para algo que ya hablaste con tu responsable o con Dirección. No se aprueba en la app: queda registrado y le llega un mail a quien te lo autorizó.</div>
+    <label class="field"><span>Motivo</span><select id="bmot"></select></label>
+    <label class="field"><span>Detalle (opcional)</span><input id="bdet" maxlength="200" placeholder="Ej: control con traumatólogo"></label>
+    <div class="two">
+      <label class="field"><span>Fecha</span><input type="date" id="bfecha"></label>
+      <label class="field"><span>Horario</span><select id="bhor"><option>Todo el día</option><option>Mañana</option><option>Tarde</option><option value="Horario">De … a …</option></select></label>
+    </div>
+    <div class="two" id="bhoras" hidden>
+      <label class="field"><span>Desde</span><input type="time" id="bdesde" step="900"></label>
+      <label class="field"><span>Hasta</span><input type="time" id="bhasta" step="900"></label>
+    </div>
+    <label class="field"><span>¿Se repite?</span><select id="bveces"><option value="1">No, es una sola vez</option><option value="2">2 semanas seguidas, mismo día</option><option value="3">3 semanas seguidas, mismo día</option><option value="4">4 semanas seguidas, mismo día</option><option value="5">5 semanas seguidas, mismo día</option><option value="6">6 semanas seguidas, mismo día</option><option value="7">7 semanas seguidas, mismo día</option><option value="8">8 semanas seguidas, mismo día</option><option value="9">9 semanas seguidas, mismo día</option><option value="10">10 semanas seguidas, mismo día</option><option value="11">11 semanas seguidas, mismo día</option><option value="12">12 semanas seguidas, mismo día</option></select></label>
+    <div class="brv-note" id="bfechas"></div>
+    <label class="field"><span>¿Quién te lo autorizó?</span><select id="baut"></select></label>
+    <button class="btn pri big" id="bsend">Registrar</button>
   </div>
 
   <div class="sheet" id="sheet-ped">
@@ -602,7 +635,7 @@ const I = {
 
 /* ========================== estado ========================== */
 let S = null, sesion = store.get("gd_sesion"), imgs = (()=>{ try{ return JSON.parse(store.get("gd_imgs")||"{}"); }catch(e){ return {}; } })();
-let tab = "inicio", stack = [], calMes = null, calSel = null, capas = {c:true,f:true,v:true}, verEntregadas = false, intTab = "int";
+let tab = "inicio", stack = [], calMes = null, calSel = null, capas = {c:true,f:true,v:true,a:true,k:true}, verEntregadas = false, intTab = "int";
 let ultimaCarga = 0, logueadas = {}, rechId = null, instalarEvt = null;
 let verComo = null, datosPropios = null, areaFiltro = "Todas";
 
@@ -724,6 +757,11 @@ function renderInicio(){
   $("#today").textContent = DIAS[h.getDay()][0].toUpperCase()+DIAS[h.getDay()].slice(1)+" "+h.getDate()+" de "+MESES[h.getMonth()];
   $("#installhint").innerHTML = hintInstalar();
   $("#pubbtn").innerHTML = S.P.publicar ? `<button class="newcom" id="newcom">${I.plus} Nuevo comunicado</button>` : "";
+  { const lun=new Date(h); lun.setDate(h.getDate()-((h.getDay()+6)%7)); const sem=[];
+    for(let k=0;k<7;k++){ const x=new Date(lun); x.setDate(lun.getDate()+k); const md=iso(x).slice(5);
+      (S.cumples||[]).filter(c=>c.md===md||(c.md==="02-29"&&md==="02-28"&&new Date(x.getFullYear(),1,29).getMonth()!==1)).forEach(c=>sem.push({nombre:c.nombre,f:iso(x),x})); }
+    $("#cumples").innerHTML = !sem.length ? "" : `<div class="card cum-card"><div class="ttl" style="margin-bottom:4px"><b style="font-size:15px">🎂 Cumpleaños de la semana</b></div>
+      ${sem.map(c=>`<div class="who"><span><b>${esc(c.nombre)}</b>${c.f===S.hoy?'<span class="hoytag">¡Hoy!</span>':""}</span><span class="${c.f<S.hoy?"mute":""}">${DIAS[c.x.getDay()]} ${c.x.getDate()}</span></div>`).join("")}</div>`; }
   if(S.P.ausencias !== "PROPIAS"){
     const fin = new Date(h); fin.setDate(h.getDate()+13);
     const aus = S.ausencias.filter(a => !a.propio && a.desde<=iso(fin) && a.hasta>=S.hoy);
@@ -793,10 +831,17 @@ function eventos(todo){
   if(todo||capas.f) S.feriados.forEach(f=>out.push({fecha:f.fecha,fin:f.fecha,titulo:f.titulo,sub:f.origen==="G&D"?"G&D":"Feriado nacional",tipo:"f"}));
   if(!todo && capas.v) S.ausencias.filter(a=>areaFiltro==="Todas"||a.area===areaFiltro||a.propio).forEach(a=>out.push({fecha:a.desde,fin:a.hasta,titulo:a.propio?(a.lic?"Tu licencia":"Tus vacaciones"):a.nombre+(a.ausente?" · ausente":a.lic?" · licencia":" · vacaciones"),sub:a.area+" · "+rango(a.desde,a.hasta),tipo:"v"}));
   if(todo) S.ausencias.filter(a=>a.propio).forEach(a=>out.push({fecha:a.desde,fin:a.hasta,titulo:a.lic?"Tu licencia":"Tus vacaciones",sub:rango(a.desde,a.hasta),tipo:"v"}));
+  if(todo||capas.a){
+    (S.misBreves||[]).forEach(b=>out.push({fecha:b.fecha,fin:b.fecha,titulo:"Tu ausencia autorizada",sub:horarioTxt(b)+" · "+b.motivo,tipo:"a"}));
+    if(!todo) (S.breves||[]).filter(b=>areaFiltro==="Todas"||b.area===areaFiltro).forEach(b=>out.push({fecha:b.fecha,fin:b.fecha,titulo:b.nombre+" · ausencia autorizada",sub:b.area+" · "+horarioTxt(b)+" · "+b.motivo+(b.autorizo?" · autorizó "+b.autorizo:""),tipo:"a"}));
+  }
+  if(!todo && capas.k && calMes){ const y=calMes.getFullYear(); (S.cumples||[]).forEach(c=>{ const f=cumpleEn(c.md,y); if(f) out.push({fecha:f,fin:f,titulo:"🎂 "+c.nombre,sub:"Cumpleaños",tipo:"k"}); }); }
   return out.sort((a,b)=>a.fecha.localeCompare(b.fecha));
 }
+function horarioTxt(b){ return b.horario==="Horario"?`de ${b.desde} a ${b.hasta}`:(b.horario||"Todo el día").toLowerCase(); }
+function cumpleEn(md,y){ if(!/^\d\d-\d\d$/.test(md||"")) return ""; let f=y+"-"+md; if(md==="02-29" && new Date(y,1,29).getMonth()!==1) f=y+"-02-28"; return f; }
 function evRow(e){
-  const x=d(e.fecha), col={c:"var(--ladrillo)",f:"var(--cemento)",v:"#2F7DA8"}[e.tipo];
+  const x=d(e.fecha), col={c:"var(--ladrillo)",f:"var(--cemento)",v:"#2F7DA8",a:"#7A5BA8",k:"#D9A21B"}[e.tipo];
   return `<div class="ev"><div class="dt"><b style="color:${col}">${x.getDate()}</b><span>${MESES[x.getMonth()].slice(0,3)}</span></div>
     <div class="t"><b>${esc(e.titulo)}</b><span>${e.tipo==="v"?esc(e.sub):(e.fin>e.fecha?rango(e.fecha,e.fin):DIAS[x.getDay()])+" · "+esc(e.sub)}</span></div></div>`;
 }
@@ -812,10 +857,12 @@ function renderCal(){
     const delDia=ev.filter(e=>e.fecha<=key && e.fin>=key);
     const tipos=[...new Set(delDia.filter(e=>e.tipo!=="v").map(e=>e.tipo))];
     const nVac=delDia.filter(e=>e.tipo==="v").length;
-    h+=`<button class="d ${key===S.hoy?"hoy":""} ${calSel===key?"sel":""}" data-day="${key}">${nVac?`<span class="cnt">${nVac}</span>`:""}${dd}<span class="dots">${tipos.map(t=>`<i class="${t==="f"?"fer":""}"></i>`).join("")}</span></button>`;
+    h+=`<button class="d ${key===S.hoy?"hoy":""} ${calSel===key?"sel":""}" data-day="${key}">${nVac?`<span class="cnt">${nVac}</span>`:""}${dd}<span class="dots">${tipos.map(t=>`<i class="${{f:"fer",a:"brv",k:"cum"}[t]||""}"></i>`).join("")}</span></button>`;
   }
   $("#grid").innerHTML=h;
   $("#layers").innerHTML = `<button class="layer c ${capas.c?"on":""}" data-layer="c"><i></i>Comunicados</button><button class="layer f ${capas.f?"on":""}" data-layer="f"><i></i>Feriados</button><button class="layer v ${capas.v?"on":""}" data-layer="v"><i></i>${S.P.ausencias==="PROPIAS"?"Mis vacaciones":"Vacaciones del equipo"}</button>`
+    + ((S.breves&&S.breves.length)||(S.misBreves&&S.misBreves.length)||S.P.aprueba ? `<button class="layer a ${capas.a?"on":""}" data-layer="a"><i></i>Ausencias autorizadas</button>` : "")
+    + ((S.cumples||[]).length ? `<button class="layer k ${capas.k?"on":""}" data-layer="k"><i></i>Cumpleaños</button>` : "")
     + (S.P.ausencias==="TODAS" ? `<select class="areasel" id="areasel">${["Todas",...new Set((S.areas&&S.areas.length?S.areas:S.ausencias.map(a=>a.area)).filter(Boolean))].sort((a,b)=>a==="Todas"?-1:b==="Todas"?1:a.localeCompare(b)).map(a=>`<option ${a===areaFiltro?"selected":""}>${esc(a)}</option>`).join("")}</select>` : "");
   const lista = calSel ? ev.filter(e=>e.fecha<=calSel && e.fin>=calSel) : ev.filter(e=>e.fecha<=iso(new Date(y,m,n)) && e.fin>=iso(new Date(y,m,1)));
   $("#evtitle").textContent = calSel ? d(calSel).getDate()+" de "+MESES[d(calSel).getMonth()] : "Este mes";
@@ -880,6 +927,18 @@ function descargarSaldos(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   a.download=`Saldos_vacaciones_${S.hoy}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
+async function descargarResumen(){
+  const anio=Number(($("#resanio")||{}).value)||Number(S.hoy.slice(0,4));
+  cargando(true);
+  try{
+    const r=await api("exportarResumen",{anio});
+    const bin=atob(r.base64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    a.download=r.nombre||`Resumen_personal_GD_${anio}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast("Resumen descargado");
+  }catch(e){ toast(e.message); }
+  finally{ cargando(false); }
+}
 function habilesEntre(a,b){
   const fer=new Set((S.feriados||[]).map(f=>f.fecha).concat(S.diasLibres||[])); let n=0; const x=d(a), fin=d(b);
   while(x<=fin){ const w=x.getDay(); if(w&&w!==6&&!fer.has(iso(x))) n++; x.setDate(x.getDate()+1); }
@@ -916,9 +975,17 @@ function renderGestiones(){
   const htmlSaldos = (S.saldos && S.saldos.length) ? `<h2>Saldo de días${S.P.saldos==="AREA"?" · tu área":""}</h2><div class="card"><div class="saldo">
       <span class="hd">Persona</span><span class="hd n">Por año</span><span class="hd n">Tomados</span><span class="hd n">Quedan</span>
       ${[...new Set(S.saldos.map(p=>p.area||"Sin área"))].map(a=>`<span class="sgrp">${esc(a)}</span>`+S.saldos.filter(p=>(p.area||"Sin área")===a).map(p=>`<span>${esc(p.nombre)}${p.quedan<0&&(S.P.validar||S.P.admin)?`<br><button class="btn sec" style="margin-top:4px;padding:4px 10px;font-size:12px" data-desc="${esc(p.mail)}">Descontado en sueldo</button>`:""}</span><span class="n">${p.corresponden}</span><span class="n">${p.tomados}</span><span class="n disp ${p.quedan<=5?"low":""}">${p.quedan}</span>`).join("")).join("")}
-    </div></div>${S.P.saldos==="TODOS"?`<button class="btn sec" id="xlsx" style="margin-top:10px;width:100%">Descargar Excel</button>`:""}` : "";
+    </div></div>${S.P.saldos==="TODOS"&&!S.P.resumen?`<button class="btn sec" id="xlsx" style="margin-top:10px;width:100%">Descargar Excel</button>`:""}` : "";
   $("#saldos").innerHTML = S.P.saldos==="AREA" ? htmlSaldos : "";
-  $("#psaldos").innerHTML = S.P.saldos==="TODOS" ? htmlSaldos : "";
+  const anioAct=Number(S.hoy.slice(0,4));
+  const htmlRes = S.P.resumen ? `<h2>Resumen por empleado</h2><div class="card" style="padding:14px"><div class="mute" style="font-size:14px;margin-bottom:10px">Excel con vacaciones, licencias y ausencias autorizadas de cada persona: una hoja de resumen y el detalle con fechas.</div>
+    <div style="display:flex;gap:8px"><select id="resanio" class="areasel" style="flex:none">${[anioAct+1,anioAct,anioAct-1].map(a=>`<option ${a===anioAct?"selected":""}>${a}</option>`).join("")}</select><button class="btn pri" id="resxlsx" style="flex:1">Descargar resumen (Excel)</button></div></div>` : "";
+  $("#psaldos").innerHTML = (S.P.saldos==="TODOS" ? htmlSaldos : "") + htmlRes;
+  $("#breve").hidden = !(vac && (S.autorizadores||[]).length);
+  const MB=(S.misBreves||[]), grupos=[...new Set(MB.map(b=>b.grupo||b.id))];
+  $("#misbreves").innerHTML = !MB.length ? "" : `<h2>Mis ausencias autorizadas</h2><div class="list">${grupos.map(g=>{ const L=MB.filter(b=>(b.grupo||b.id)===g).sort((a,b)=>a.fecha.localeCompare(b.fecha)), b=L[0], fut=L.some(x=>x.fecha>=S.hoy);
+      return `<div class="req"><div class="h"><div><b>${L.map(x=>fmtCorto(x.fecha)).join(", ")}</b><span class="s">${esc(b.motivo)} · ${horarioTxt(b)}${b.detalle?" · "+esc(b.detalle):""} · autorizó ${esc(b.autorizo)}</span></div><span class="status ok">Registrada</span></div>
+      ${fut?`<div class="acts"><button class="btn sec" data-bcanc="${esc(g)}">Cancelar${L.length>1?" las que faltan":""}</button></div>`:""}</div>`; }).join("")}</div>`;
   $("#mios").innerHTML = S.pedidos.length?S.pedidos.map(r=>reqCard(r,false)).join(""):`<div class="empty">${vac?"Todavía no pediste vacaciones":"Todavía no cargaste vacaciones"}</div>`;
   const U=S.uso;
   $("#uso").innerHTML = U ? `${S.sugerencias&&S.sugerencias.length?`<h2>Sugerencias recibidas</h2><div class="card">${S.sugerencias.map(x=>`<div class="sug"><span>${esc(x.fecha)} · ${esc(x.de)}</span>${esc(x.texto)}</div>`).join("")}</div>`:""}<h2>Uso de la app</h2>
@@ -969,7 +1036,7 @@ function refresh(){
   else RENDER[tab]();
   badges();
 }
-const sheets={me:$("#sheet-me"),vac:$("#sheet-vac"),com:$("#sheet-com"),obra:$("#sheet-obra"),rech:$("#sheet-rech"),ped:$("#sheet-ped")};
+const sheets={me:$("#sheet-me"),vac:$("#sheet-vac"),com:$("#sheet-com"),obra:$("#sheet-obra"),rech:$("#sheet-rech"),ped:$("#sheet-ped"),breve:$("#sheet-breve")};
 function openSheet(k){ Object.values(sheets).forEach(s=>s.classList.remove("on")); if(k) sheets[k].classList.add("on"); $("#scrim").classList.toggle("on",!!k); }
 
 /* --- comunicado: destinatarios --- */
@@ -1007,6 +1074,8 @@ document.addEventListener("click", async e=>{
     return accion("descontado",{mail:p.mail},"Listo. El saldo quedó en 0.");
   }
   if(b.id==="xlsx") return descargarSaldos();
+  if(b.id==="resxlsx") return descargarResumen();
+  if(b.dataset.bcanc){ if(enPrevia()) return; if(!confirm("¿Cancelar esta ausencia autorizada? Se quitan las fechas que todavía no pasaron.")) return; return accion("cancelarBreve",{grupo:b.dataset.bcanc},"Ausencia cancelada"); }
   if(b.dataset.canc){ if(enPrevia()) return; if(!confirm("¿Cancelar este pedido?")) return; return accion("cancelarPedido",{id:b.dataset.canc},"Pedido cancelado"); }
   if(b.dataset.panul){ if(enPrevia()) return; const r=(S.todosPedidos||[]).find(x=>x.id===b.dataset.panul); const m=prompt(`Anular el pedido de ${r?r.nombre:""} (${r?rango(r.desde,r.hasta):""}).\nMotivo (opcional):`); if(m===null) return; return accion("anularPedido",{id:b.dataset.panul,motivo:m.trim()},"Pedido anulado. Se avisó por mail."); }
   if(b.dataset.pedit||b.id==="pcargar"){
@@ -1130,6 +1199,33 @@ $("#vsend").onclick=async ()=>{
   if(tipo==="Licencia" && !com) return toast("Indicá el motivo de la licencia en el comentario");
   openSheet(null);
   await accion("pedirVacaciones",{desde:a,hasta:b,com,tipo},S.P.vacaciones!==false?"Pedido enviado. Te avisamos por mail en cada paso.":(tipo==="Licencia"?"Licencia cargada en el calendario":"Vacaciones cargadas en el calendario")).catch(()=>{});
+  go("gestiones");
+};
+function brevePreview(){
+  $("#bhoras").hidden = $("#bhor").value!=="Horario";
+  const f=$("#bfecha").value, n=Number($("#bveces").value)||1, el=$("#bfechas");
+  if(!f){ el.textContent=""; return; }
+  const L=[]; for(let k=0;k<n;k++){ const x=d(f); x.setDate(x.getDate()+7*k); L.push(iso(x)); }
+  const fer=new Set((S.feriados||[]).map(x=>x.fecha)), w=d(f).getDay();
+  el.innerHTML = (w===0||w===6?"⚠️ Es fin de semana. ":"") + (n>1?`${n} fechas: ${L.map(fmtCorto).join(", ")}`:DIAS[w]+" "+fmtCorto(f)) + (L.some(x=>fer.has(x))?" · ⚠️ alguna cae en feriado":"");
+}
+$("#breve").onclick=()=>{
+  if(enPrevia()) return;
+  $("#bmot").innerHTML=`<option value="">Elegí…</option>`+(S.motivosBreve||[]).map(m=>`<option>${esc(m)}</option>`).join("");
+  $("#baut").innerHTML=`<option value="">Elegí…</option>`+(S.autorizadores||[]).map(a=>`<option value="${esc(a.mail)}">${esc(a.nombre)}</option>`).join("");
+  ["#bdet","#bfecha","#bdesde","#bhasta"].forEach(s=>$(s).value=""); $("#bhor").value="Todo el día"; $("#bveces").value="1";
+  brevePreview(); openSheet("breve");
+};
+["#bfecha","#bhor","#bveces"].forEach(s=>$(s).addEventListener("change",brevePreview)); $("#bfecha").addEventListener("input",brevePreview);
+$("#bsend").onclick=async ()=>{
+  const dat={motivo:$("#bmot").value,detalle:$("#bdet").value.trim(),fecha:$("#bfecha").value,horario:$("#bhor").value,desde:$("#bdesde").value,hasta:$("#bhasta").value,veces:Number($("#bveces").value)||1,autorizo:$("#baut").value};
+  if(!dat.motivo) return toast("Elegí el motivo");
+  if(dat.motivo==="Otro" && !dat.detalle) return toast("Contá brevemente el motivo en el detalle");
+  if(!dat.fecha) return toast("Elegí la fecha");
+  if(dat.horario==="Horario" && (!dat.desde||!dat.hasta||dat.hasta<=dat.desde)) return toast("Revisá el horario");
+  if(!dat.autorizo) return toast("Elegí quién te lo autorizó");
+  openSheet(null);
+  await accion("registrarBreve",dat,dat.veces>1?`Registradas ${dat.veces} fechas. Se avisó a quien autorizó.`:"Registrada. Se avisó a quien autorizó.").catch(()=>{});
   go("gestiones");
 };
 $("#sugsend").onclick=async ()=>{
